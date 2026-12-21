@@ -1,10 +1,8 @@
 # SecondLevelCache
 
-[![Gem Version](https://badge.fury.io/rb/second_level_cache.svg)](http://badge.fury.io/rb/second_level_cache)
-[![build](https://github.com/hooopo/second_level_cache/actions/workflows/build.yml/badge.svg)](https://github.com/hooopo/second_level_cache/actions/workflows/build.yml)
-[![Code Climate](https://codeclimate.com/github/hooopo/second_level_cache.svg)](https://codeclimate.com/github/hooopo/second_level_cache)
+[![Test](https://github.com/ansdelft/second_level_cache/actions/workflows/test.yml/badge.svg)](https://github.com/ansdelft/second_level_cache/actions/workflows/test.yml)
 
-SecondLevelCache is a write-through and read-through caching library inspired by Cache Money and cache_fu, support ActiveRecord 7.2 and ActiveRecord 8.
+Ans's fork of [hooopo/second_level_cache](https://github.com/hooopo/second_level_cache). SecondLevelCache is a write-through and read-through caching library inspired by Cache Money and cache_fu. It supports Ruby 4.0+ and Active Record 8.1+.
 
 Read-Through: Queries by ID, like `current_user.articles.find(params[:id])`, will first look in cache store and then look in the database for the results of that query. If there is a cache miss, it will populate the cache.
 
@@ -12,10 +10,10 @@ Write-Through: As objects are created, updated, and deleted, all of the caches a
 
 ## Install
 
-In your gem file:
+In your Gemfile, pinned to a commit:
 
 ```ruby
-gem 'second_level_cache', '~> 2.7'
+gem "second_level_cache", git: "https://github.com/ansdelft/second_level_cache.git", ref: "<sha>"
 ```
 
 ## Usage
@@ -96,18 +94,12 @@ end # <- Cache write
 Rails.logger.info "info"
 ```
 
-- If you are using SecondLevelCache with database_cleaner, you should set cleaning strategy to `:truncation`:
-
-```ruby
-DatabaseCleaner.strategy = :truncation
-```
-
 ## Configure
 
-In production env, we recommend to use [Dalli](https://github.com/mperham/dalli) as Rails cache store.
+SecondLevelCache uses `Rails.cache` unless you set another store:
 
 ```ruby
-config.cache_store = [:dalli_store, APP_CONFIG["memcached_host"], { namespace: "ns", compress: true }]
+SecondLevelCache.configure.cache_store = ActiveSupport::Cache::RedisCacheStore.new
 ```
 
 ## Tips:
@@ -146,16 +138,18 @@ Answer.includes(:question).limit(10).order("id DESC").each{|answer| answer.quest
 Answer Load (0.2ms)  SELECT `answers`.* FROM `answers` ORDER BY id DESC LIMIT 10 # Only one SQL query and one Rails.cache.read_multi fetching operation.
 ```
 
-[Details for read_multi feature](http://hooopo.writings.io/articles/a9cae5e0).
-
 ## Original design by:
 
 - [chloerei](https://github.com/chloerei)
 - [hooopo](https://github.com/hooopo)
 
-## Contributors
+## Development
 
-[Contributor List](https://github.com/hooopo/second_level_cache/graphs/contributors)
+```sh
+bundle install
+bundle exec rake test
+bundle exec rubocop
+```
 
 ## License
 
