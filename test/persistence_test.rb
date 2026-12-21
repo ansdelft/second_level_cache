@@ -27,6 +27,10 @@ class PersistenceTest < ActiveSupport::TestCase
     assert_equal(new_user, @user)
   end
 
+  def test_should_write_cache_once_on_touch
+    assert_cache_calls({write: 1}) { @user.touch }
+  end
+
   def test_should_update_cache_after_update_column
     @user.update_column(:name, "new_name")
     new_user = User.find(@user.id)
