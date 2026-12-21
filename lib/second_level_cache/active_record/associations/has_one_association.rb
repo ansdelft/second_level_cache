@@ -20,7 +20,7 @@ module SecondLevelCache::ActiveRecord::Associations::HasOneAssociation
   end
 
   private def find_through(through)
-    through_record = owner.public_send(through)
+    through_record = owner.send(through)
     return unless through_record
 
     reflection.klass.find(through_record.read_attribute(reflection.foreign_key))

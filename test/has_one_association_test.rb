@@ -36,6 +36,15 @@ class HasOneAssociationTest < ActiveSupport::TestCase
     assert_nil(hotspot.topic)
   end
 
+  def test_should_fetch_has_one_through_a_private_association
+    user = User.create(name: "hooopo", email: "hoooopo@gmail.com", forked_from_user: @user)
+    User.send(:private, :forked_user_link)
+
+    assert_equal(@user, User.find(user.id).forked_from_user)
+  ensure
+    User.send(:public, :forked_user_link)
+  end
+
   def test_has_one_with_conditions
     user = User.create(name: "hooopo", email: "hoooopo@gmail.com")
     Namespace.create(user_id: user.id, name: "ruby-china", kind: "group")
