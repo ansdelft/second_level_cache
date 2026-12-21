@@ -8,6 +8,6 @@ class PreloaderHasManyTest < ActiveSupport::TestCase
     Post.create(id: 1)
     post = topic.posts.create
 
-    assert_equal [post], Topic.includes(:posts).find(1).posts
+    assert_equal([post], Topic.includes(:posts).find(1).posts)
   end
 end
