@@ -17,7 +17,7 @@ module SecondLevelCache
     end
 
     def without_second_level_cache
-      old_cache_enabled = ActiveSupport::IsolatedExecutionState[:slc_cache_enabled]
+      old_cache_enabled = Thread.current[:slc_cache_enabled]
       self.cache_enabled = false
 
       yield
@@ -28,11 +28,11 @@ module SecondLevelCache
     def cache_enabled?
       return false if cache_store.is_a?(ActiveSupport::Cache::NullStore)
 
-      ActiveSupport::IsolatedExecutionState[:slc_cache_enabled] != false
+      Thread.current[:slc_cache_enabled] != false
     end
 
     def cache_enabled=(cache_enabled)
-      ActiveSupport::IsolatedExecutionState[:slc_cache_enabled] = cache_enabled
+      Thread.current[:slc_cache_enabled] = cache_enabled
     end
   end
 end

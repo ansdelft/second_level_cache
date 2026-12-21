@@ -20,4 +20,15 @@ class SecondLevelCacheTest < ActiveSupport::TestCase
     @user.expire_second_level_cache
     assert_nil(User.read_second_level_cache(@user.id))
   end
+
+  def test_without_second_level_cache_only_affects_its_own_fiber
+    User.find(@user.id)
+    fiber = Fiber.new { SecondLevelCache.without_second_level_cache { Fiber.yield } }
+    fiber.resume
+
+    @user.update!(name: "updated")
+    fiber.resume
+
+    assert_equal("updated", User.find(@user.id).name)
+  end
 end
