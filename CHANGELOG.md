@@ -1,3 +1,13 @@
+4.0.0
+-------
+
+- Require Ruby 4.0 and Active Record 8.1.
+- Load the gem with Zeitwerk.
+- Move `RecordMarshal` to `SecondLevelCache::RecordMarshal`.
+- Remove the deprecated `SecondLevelCache.logger`.
+- Remove the paranoia adapter and the Rails 6 preloader.
+- `fetch_by_uniq_keys` and has_one through now rescue only `ActiveRecord::RecordNotFound`.
+
 
 New version releases please visit https://github.com/hooopo/second_level_cache/releases
 

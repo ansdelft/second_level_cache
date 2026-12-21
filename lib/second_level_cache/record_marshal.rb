@@ -1,22 +1,19 @@
 # frozen_string_literal: true
 
-module RecordMarshal
+module SecondLevelCache::RecordMarshal
   class << self
-    # dump ActiveRecord instance with only attributes before type cast.
     def dump(record)
       [record.class.name, record.attributes_before_type_cast]
     end
 
-    # load a cached record
-    def load(serialized, &block)
+    def load(serialized, &)
       return unless serialized
 
-      serialized[0].constantize.instantiate(serialized[1], &block)
+      serialized[0].constantize.instantiate(serialized[1], &)
     end
 
-    # load multi cached records
-    def load_multi(serializeds, &block)
-      serializeds.map { |serialized| load(serialized, &block) }
+    def load_multi(serializeds, &)
+      serializeds.map { load(it, &) }
     end
   end
 end

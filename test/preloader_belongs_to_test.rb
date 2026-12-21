@@ -12,10 +12,10 @@ class PreloaderBelongsToTest < ActiveSupport::TestCase
     topics.each { |topic| topic.posts.create(body: "post#{topic.id}") }
 
     results = nil
-    assert_queries(1) do
-      results = Post.includes(:topic).order("id ASC").to_a
+    assert_queries_count(1) do
+      results = Post.includes(:topic).order(:id).to_a
     end
-    assert_equal topics, results.map(&:topic)
+    assert_equal(topics, results.map(&:topic))
   end
 
   def test_when_read_multi_missed_from_cache_ar_will_fetch_missed_records_from_db
@@ -29,22 +29,22 @@ class PreloaderBelongsToTest < ActiveSupport::TestCase
     expired_topic.expire_second_level_cache
 
     results = nil
-    assert_queries(2) do
-      assert_sql(/WHERE\s\"topics\"\.\"id\"\s=\s?/m) do
-        results = Post.includes(:topic).order("id ASC").to_a
-        assert_equal expired_topic, results.first.topic
+    assert_queries_count(2) do
+      assert_queries_match(/WHERE\s"topics"\."id"\s=\s?/m) do
+        results = Post.includes(:topic).order(:id).to_a
+        assert_equal(expired_topic, results.first.topic)
       end
     end
 
-    assert_equal topics, results.map(&:topic)
+    assert_equal(topics, results.map(&:topic))
   end
 
   def test_preloader_caches_includes_tried_set_inverse_instance
     user_id = Time.current.to_i
-    Account.create(site: "foobar", user_id: user_id)
+    Account.create(site: "foobar", user_id:)
     User.create(id: user_id, name: "foobar", email: "foobar@test.com")
     accounts = Account.includes(:user)
-    assert_equal accounts.first.object_id, accounts.first.user.account.object_id
+    assert_same(accounts.first, accounts.first.user.account)
   end
 
   def test_preloader_from_db_when_exists_scope
@@ -52,8 +52,8 @@ class PreloaderBelongsToTest < ActiveSupport::TestCase
     book = user.books.create
     image = book.images.create
     book.toggle!(:normal)
-    assert_queries(:any) do
-      assert_nil Image.includes(:imagable).where(id: image.id).first.imagable
+    assert_queries_count do
+      assert_nil(Image.includes(:imagable).where(id: image.id).first.imagable)
     end
   end
 end
