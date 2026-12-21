@@ -38,9 +38,17 @@ module SecondLevelCache::ActiveRecord::Associations::Preloader::Association
       return SecondLevelCache::RecordRelation.new(cached_records) if missed_ids.empty?
 
       records_from_db = super(missed_ids.to_set, &)
-      records_from_db.each(&:write_second_level_cache)
+      write_second_level_cache_multi(records_from_db)
 
       SecondLevelCache::RecordRelation.new(records_from_db + cached_records)
+    end
+
+    private def write_second_level_cache_multi(records)
+      return if records.empty?
+
+      entries = records.to_h { [it.second_level_cache_key, SecondLevelCache::RecordMarshal.dump(it)] }
+      expires_in = klass.base_class.second_level_cache_options[:expires_in]
+      SecondLevelCache.cache_store.write_multi(entries, expires_in:)
     end
   end
 end

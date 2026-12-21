@@ -117,4 +117,9 @@ class FinderMethodsTest < ActiveSupport::TestCase
     @user = User.find(@user.id)
     assert_equal("csdn", @user.name)
   end
+
+  def test_should_read_and_write_cache_once_on_a_miss
+    @user.expire_second_level_cache
+    assert_cache_calls({read: 1, write: 1}) { User.find(@user.id) }
+  end
 end

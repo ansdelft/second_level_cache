@@ -13,7 +13,6 @@ module SecondLevelCache::Mixin
       @second_level_cache_options = options
       @second_level_cache_options[:version] ||= 0
       @second_level_cache_options[:expires_in] ||= 1.week
-      relation.class.prepend(SecondLevelCache::ActiveRecord::FinderMethods)
       prepend(SecondLevelCache::ActiveRecord::Core)
     end
 

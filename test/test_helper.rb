@@ -36,6 +36,13 @@ class ActiveSupport::TestCase
     SecondLevelCache.cache_store.clear
   end
 
+  def assert_cache_calls(expected, &)
+    calls = Hash.new(0)
+    callback = ->(name, *) { calls[name.delete_prefix("cache_").delete_suffix(".active_support").to_sym] += 1 }
+    ActiveSupport::Notifications.subscribed(callback, /\Acache_.*\.active_support\z/, &)
+    assert_equal(expected, calls)
+  end
+
   teardown do
     connection = ActiveRecord::Base.lease_connection
     connection.tables.each { connection.delete("DELETE FROM #{connection.quote_table_name(it)}") }
