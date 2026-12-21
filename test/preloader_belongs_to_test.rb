@@ -18,6 +18,15 @@ class PreloaderBelongsToTest < ActiveSupport::TestCase
     assert_equal(topics, results.map(&:topic))
   end
 
+  def test_preload_writes_missed_records_in_one_call
+    topics = 3.times.map { Topic.create(title: "title#{it}", body: "body") }
+    topics.each { |topic| topic.posts.create(body: "post#{topic.id}") }
+    topics.each(&:expire_second_level_cache)
+
+    assert_cache_calls({read_multi: 1, write_multi: 1}) { Post.includes(:topic).to_a }
+    assert_queries_count(1) { Post.includes(:topic).to_a }
+  end
+
   def test_when_read_multi_missed_from_cache_ar_will_fetch_missed_records_from_db
     topics = [
       Topic.create(title: "title1", body: "body1"),
